@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda RDR2 - Pontos de Interesse</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #120909;
+      color: #d62828;
+      font-family: 'Georgia', serif;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header img {
+      max-width: 280px;
+    }
+    .container {
+      margin-top: 20px;
+    }
+    .card {
+      background-color: #1a0f0f;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+      border: 1px solid #8b0000;
+    }
+    .checked {
+      text-decoration: line-through;
+      color: #6e1b1b;
+    }
+    .region-title {
+      font-size: 1.6rem;
+      margin-top: 20px;
+      border-bottom: 2px solid #d62828;
+      padding-bottom: 5px;
+    }
+    .region-img {
+      width: 100%;
+      border-radius: 10px;
+      margin: 10px 0;
+      filter: brightness(0.8) contrast(1.1);
+    }
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #d62828;
+    }
+    .footer img {
+      max-width: 300px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/22/Red_Dead_Redemption_2_Logo.png">
+    <h1>Agenda de Exploração</h1>
+    <p>Marque os locais visitados no Velho Oeste</p>
+  </div>
+
+  <div id="poiList" class="card p-4"></div>
+
+  <div class="footer">
+    <h4>Arthur Morgan</h4>
+    <img src="/mnt/data/bf09b32a-5853-44b4-be5b-07c2bde09897.png">
+  </div>
+</div>
+
+<script>
+const data = {
+  "Ambarino": {
+    img: "/mnt/data/bf09b32a-5853-44b4-be5b-07c2bde09897.png",
+    places: [
+      "Esqueleto de Mamute","Colono Congelado","Casa Misteriosa na Colina","Monge Meditando","Rosto no Penhasco","Estátuas Estranhas","Pintura das Estátuas","Túmulo Desonrado","Cavaleiro do Barril"
+    ]
+  },
+  "New Hanover": {
+    img: "/mnt/data/9d693dc2-7481-4907-868e-e948840128da.png",
+    places: [
+      "Torre de Petróleo","Antigo Túmulo","Escrituras do Velho Mundo","Montículo da Serpente","Homem Fossilizado","Casa do Meteoro","Meteorito","Trading Post Abandonado","Pedra do Registro","Árvore Deformada","Árvores de Trilha"
+    ]
+  },
+  "Lemoyne": {
+    img: "/mnt/data/63fb6393-0c17-4a6d-a5a1-9f654d37f4c8.png",
+    places: [
+      "Igrejinha","Segredo dos Braithwaite","Segredo dos Grays","Panteão Pagão","Mutante Artificial","Braço Ressequido","Igreja Abandonada","Bolger Glade","Pleasance","Fonógrafo"
+    ]
+  },
+  "West Elizabeth": {
+    img: "/mnt/data/71aa1b8f-8f6b-438e-a6f5-08df386ef220.png",
+    places: [
+      "Máquina Voadora","Obelisco","Cemitério Indígena","Restos de Gigante","Ossos de Baleia","Rostos nas Árvores","Túnel Escondido","Mulher Eremita","Vagões de Circo","Wickiup","Incêndio Florestal"
+    ]
+  },
+  "New Austin": {
+    img: "/mnt/data/8360d295-3022-4c01-84b5-c73fb8577d85.png",
+    places: [
+      "Burro-Senhora","Aeronave Despenhada","Missionário Jesuíta","Ossos de Cachalote","Acampamento de Otis Miller","Símbolos Astecas"
+    ]
+  }
+};
+
+const container = document.getElementById("poiList");
+
+function saveState(state) {
+  localStorage.setItem("rdr2_poi", JSON.stringify(state));
+}
+
+function loadState() {
+  return JSON.parse(localStorage.getItem("rdr2_poi")) || {};
+}
+
+function render() {
+  const state = loadState();
+  container.innerHTML = "";
+
+  for (let region in data) {
+    const regionDiv = document.createElement("div");
+
+    regionDiv.innerHTML = `
+      <div class="region-title">${region}</div>
+      <img src="${data[region].img}" class="region-img">
+    `;
+
+    data[region].places.forEach((place, index) => {
+      const key = region + index;
+      const checked = state[key] ? "checked" : "";
+
+      const item = document.createElement("div");
+      item.className = "d-flex justify-content-between align-items-center my-2";
+
+      item.innerHTML = `
+        <span class="${checked}">${place}</span>
+        <input type="checkbox" ${state[key] ? "checked" : ""} onchange="toggle('${key}')">
+      `;
+
+      regionDiv.appendChild(item);
+    });
+
+    container.appendChild(regionDiv);
+  }
+}
+
+function toggle(key) {
+  const state = loadState();
+  state[key] = !state[key];
+  saveState(state);
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
